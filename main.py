@@ -15,7 +15,7 @@ app = Flask(__name__)
 OUTPUT_DIR = './captures'
 
 # Run a single packet capture using tcpdump
-def capture(interface, count, duration, output_dir, timestamp):
+def capture_interface(interface, count, duration, output_dir, timestamp):
     '''Captures packets on a single interface
     Args:
         interface (str): Interface to capture on
