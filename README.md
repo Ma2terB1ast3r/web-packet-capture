@@ -6,7 +6,7 @@ A simple web interface for running packet captures on a remote server using `tcp
 
 - [X] Move styles to static file
 - [ ] Handle HTTP timeout when long captures are run
-- [ ] Sanistize input
+- [X] Sanistize input
 - [ ] Allow additional arguments
 - [ ] Multiple themes?
 - [ ] Option to delete old captures
