@@ -13,6 +13,9 @@ app = Flask(__name__)
 
 # Constants
 OUTPUT_DIR = './captures'
+DEFAULT_COUNT = 0
+DEFAULT_DURATION = 5
+DEFAULT_INTERFACES = 'eth0'
 
 # Run a single packet capture using tcpdump
 def capture_interface(interface, count, duration, output_dir, timestamp):
@@ -97,11 +100,11 @@ def index():
                 <h1>Web Packet Capture</h1>
                 <form action="/capture" method="POST">
                     <label for="count">Packet Count:</label>
-                    <input type="number" id="count" name="count" min="0" value="0"><br>
+                    <input type="number" id="count" name="count" min="0" value="{{DEFAULT_COUNT}}"><br>
                     <label for="duration">Duration (seconds):</label>
-                    <input type="number" id="duration" name="duration" min="1" value="5"><br>
+                    <input type="number" id="duration" name="duration" min="1" value="{{DEFAULT_DURATION}}"><br>
                     <label for="interface">Interfaces (comma-separated):</label>
-                    <input type="text" id="interface" name="interface" value="eth0"><br>
+                    <input type="text" id="interface" name="interface" value="{{DEFAULT_INTERFACES}}"><br>
                     <input type="submit" value="Execute">
                 </form><br>
                 <form action="/captures" method="get">
@@ -110,7 +113,7 @@ def index():
             </div>
         </body>
     </html>
-    ''')
+    ''', DEFAULT_COUNT=DEFAULT_COUNT, DEFAULT_DURATION=DEFAULT_DURATION, DEFAULT_INTERFACES=DEFAULT_INTERFACES)
 
 # Capture packets with form data
 @app.route('/capture', methods=['POST'])
@@ -146,7 +149,7 @@ def list_captures():
                         <li>{{ dir }}
                             <ul>
                                 {% for file in files %}
-                                    <li><a href="/download/capture_{{ dir }}/{{ file }}">{{ file }}</a></li>
+                                    <li><a href="/download/{{ dir }}/{{ file }}">{{ file }}</a></li>
                                 {% endfor %}
                             </ul>
                         </li>
