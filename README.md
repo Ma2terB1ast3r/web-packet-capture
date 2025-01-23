@@ -4,5 +4,5 @@ A simple web interface for running packet captures on a remote server using `tcp
 
 ## TODO
 
-- [ ] Move styles to static file
+- [X] Move styles to static file
 - [ ] Expand README

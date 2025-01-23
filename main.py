@@ -15,52 +15,7 @@ html_template = '''
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
         <title>Web Packet Capture</title>
-        <style>
-            body {
-                font-family: Arial, sans-serif;
-                background-color: #343a40;
-                color: #f8f9fa;
-                margin: 0;
-                padding: 0;
-            }
-            .wrapper {
-                width: 80%;
-                margin: 0 auto;
-                padding: 20px;
-                background-color: #495057;
-                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-                border-radius: 8px;
-            }
-            h1 {
-                color: #f8f9fa;
-            }
-            label {
-                display: block;
-                margin-top: 10px;
-                color: #f8f9fa;
-            }
-            input[type="number"], input[type="text"] {
-                width: 100%;
-                padding: 8px;
-                margin-top: 5px;
-                margin-bottom: 20px;
-                border: 1px solid #ced4da;
-                border-radius: 4px;
-                background-color: #6c757d;
-                color: #f8f9fa;
-            }
-            input[type="submit"] {
-                background-color: #007bff;
-                color: white;
-                padding: 10px 20px;
-                border: none;
-                border-radius: 4px;
-                cursor: pointer;
-            }
-            input[type="submit"]:hover {
-                background-color: #0056b3;
-            }
-        </style>
+        <link rel="stylesheet" href="/static/style.css">
         <script>
             document.addEventListener("DOMContentLoaded", function() {
                 const form = document.querySelector("form[action='/execute']");
@@ -89,7 +44,7 @@ html_template = '''
                 <label for="interface">Interfaces (comma-separated):</label>
                 <input type="text" id="interface" name="interface" value="eth0"><br><br>
                 <input type="submit" value="Execute">
-            </form>
+            </form><br>
             <form action="/captures" method="get">
                 <input type="submit" value="View Captures">
             </form>
@@ -148,52 +103,7 @@ def list_captures():
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
             <title>Capture Files</title>
-            <style>
-                body {
-                    font-family: Arial, sans-serif;
-                    background-color: #343a40;
-                    color: #f8f9fa;
-                    margin: 0;
-                    padding: 0;
-                }
-                .wrapper {
-                    width: 80%;
-                    margin: 0 auto;
-                    padding: 20px;
-                    background-color: #495057;
-                    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-                    border-radius: 8px;
-                }
-                h1 {
-                    color: #f8f9fa;
-                }
-                label {
-                    display: block;
-                    margin-top: 10px;
-                    color: #f8f9fa;
-                }
-                input[type="number"], input[type="text"] {
-                    width: 100%;
-                    padding: 8px;
-                    margin-top: 5px;
-                    margin-bottom: 20px;
-                    border: 1px solid #ced4da;
-                    border-radius: 4px;
-                    background-color: #6c757d;
-                    color: #f8f9fa;
-                }
-                input[type="submit"] {
-                    background-color: #007bff;
-                    color: white;
-                    padding: 10px 20px;
-                    border: none;
-                    border-radius: 4px;
-                    cursor: pointer;
-                }
-                input[type="submit"]:hover {
-                    background-color: #0056b3;
-                }
-            </style>
+            <link rel="stylesheet" href="/static/style.css">
         </head>
         <body>
             <div class="wrapper">
