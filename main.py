@@ -105,11 +105,9 @@ def index():
                     <input type="number" id="duration" name="duration" min="1" value="{{DEFAULT_DURATION}}"><br>
                     <label for="interface">Interfaces (comma-separated):</label>
                     <input type="text" id="interface" name="interface" value="{{DEFAULT_INTERFACES}}"><br>
-                    <input type="submit" value="Execute">
+                    <input type="submit" value="Capture">
                 </form><br>
-                <form action="/captures" method="get">
-                    <input type="submit" value="View Captures">
-                </form>
+                <a href="/captures">View Captures</a>
             </div>
         </body>
     </html>
@@ -146,7 +144,7 @@ def list_captures():
                 <h1>Capture Folders</h1>
                 <ul>
                     {% for dir, files in captures.items() %}
-                        <li>{{ dir }}
+                        <li><a href="/captures/{{ dir }}">{{ dir }}</a>
                             <ul>
                                 {% for file in files %}
                                     <li><a href="/download/{{ dir }}/{{ file }}">{{ file }}</a></li>
@@ -155,7 +153,7 @@ def list_captures():
                         </li>
                     {% endfor %}
                 </ul>
-                <button onclick="location.href='/'">Back</button>
+                <a href="/">Back</a>
             </div>
         </body>
     </html>
@@ -187,7 +185,7 @@ def specific_capture(capture_id):
                         <li><a href="/download/capture_{{ capture_id }}/{{ file }}">{{ file }}</a></li>
                     {% endfor %}
                 </ul>
-                <button onclick="location.href='/captures'">Back</button>
+                <a href="/captures">Back</a>
             </div>
         </body>
     </html>

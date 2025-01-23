@@ -10,5 +10,5 @@ A simple web interface for running packet captures on a remote server using `tcp
 - [ ] Allow additional arguments
 - [ ] Multiple themes?
 - [ ] Option to delete old captures
-- [ ] Fix date formatting for better readability
+- [X] Fix date formatting for better readability
 - [ ] Expand README
