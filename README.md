@@ -5,4 +5,10 @@ A simple web interface for running packet captures on a remote server using `tcp
 ## TODO
 
 - [X] Move styles to static file
+- [ ] Handle HTTP timeout when long captures are run
+- [ ] Sanistize input
+- [ ] Allow additional arguments
+- [ ] Multiple themes?
+- [ ] Option to delete old captures
+- [ ] Fix date formatting for better readability
 - [ ] Expand README
