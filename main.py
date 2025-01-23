@@ -1,80 +1,53 @@
-from flask import Flask, render_template_string
-from flask import redirect
-from flask import request
+# Web Packet Capture
+
+# Imports
+from flask import Flask, render_template_string, redirect, request, send_from_directory
+from waitress import serve
 import subprocess
 import os
-from flask import send_from_directory
 import time
+import threading
 
+# Initialize Flask app
 app = Flask(__name__)
 
 # Constants
 OUTPUT_DIR = './captures'
 
-# HTML template with a button
-html_template = '''
-<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-        <title>Web Packet Capture</title>
-        <link rel="stylesheet" href="/static/style.css">
-        <script>
-            document.addEventListener("DOMContentLoaded", function() {
-                const form = document.querySelector("form[action='/execute']");
-                form.addEventListener("submit", function(event) {
-                    event.preventDefault();
-                    const waitingMessage = document.createElement("div");
-                    waitingMessage.textContent = "Please wait, capturing packets...";
-                    waitingMessage.style.color = "#f8f9fa";
-                    waitingMessage.style.marginTop = "20px";
-                    form.appendChild(waitingMessage);
-                    setTimeout(() => {
-                        form.submit();
-                    }, 100);
-                });
-            });
-        </script>
-    </head>
-    <body>
-        <div class="wrapper">
-            <h1>Web Packet Capture</h1>
-            <form action="/execute" method="POST">
-                <label for="count">Packet Count:</label>
-                <input type="number" id="count" name="count" min="0" value="0"><br>
-                <label for="duration">Duration (seconds):</label>
-                <input type="number" id="duration" name="duration" min="1" value="5"><br>
-                <label for="interface">Interfaces (comma-separated):</label>
-                <input type="text" id="interface" name="interface" value="eth0"><br>
-                <input type="submit" value="Execute">
-            </form><br>
-            <form action="/captures" method="get">
-                <input type="submit" value="View Captures">
-            </form>
-        </div>
-    </body>
-</html>
-'''
-
-# Run a single tcpdump capture
+# Run a single packet capture using tcpdump
 def capture(interface, count, duration, output_dir, timestamp):
-    if count == 0 and duration == 0:
-        subprocess.run(["tcpdump", "-i", interface, "-w", os.path.join(output_dir, f"{timestamp}_{interface}.pcap")])
-    elif count == 0:
-        subprocess.run(["timeout", str(duration), "tcpdump", "-i", interface, "-w", os.path.join(output_dir, f"{timestamp}_{interface}.pcap")])
-    elif duration == 0:
-        subprocess.run(["tcpdump", "-c", str(count), "-i", interface, "-w", os.path.join(output_dir, f"{timestamp}_{interface}.pcap")])
+    '''Captures packets on a single interface
+    Args:
+        interface (str): Interface to capture on
+        count (int): Number of packets to capture
+        duration (int): Duration of capture in seconds
+        output_dir (str): Directory to save the capture file
+        timestamp (int): Timestamp to use in the capture file name
+    Returns:
+        Void
+    '''
+    if count > 0:
+        subprocess.run(["timeout", str(duration), "tcpdump", "-c", str(count), "-i", interface, "-w", os.path.join(output_dir, f"{timestamp}_{interface}.pcap")])
     else:
-        print("Invalid input")
+        subprocess.run(["timeout", str(duration), "tcpdump", "-i", interface, "-w", os.path.join(output_dir, f"{timestamp}_{interface}.pcap")])
+    return
 
-# Function to be executed
-def execute_function(count, duration, interfaces):
-    print("Function executed on the host!")
-    print(f"Count: {count}, Duration: {duration}, Interfaces: {interfaces}")
+# Captures packets on multiple interfaces
+def capture_interfaces(count, duration, interfaces):
+    '''Captures packets on multiple interfaces in parallel
+    Args:
+        count (int): Number of packets to capture
+        duration (int): Duration of capture in seconds
+        interfaces (str): Comma-separated list of interfaces to capture on
+    Returns:
+        str: The directory where the capture files are saved
+    '''
+    print(f"Scanning with:\nCount: {count}\nDuration: {duration}\nInterfaces: {interfaces}")
+
     interfaces_list = interfaces.split(',')
     timestamp = int(time.time())
     output_dir = os.path.join(OUTPUT_DIR, f"capture_{timestamp}")
+
     os.makedirs(output_dir, exist_ok=True)
     threads = []
     for interface in interfaces_list:
@@ -83,25 +56,72 @@ def execute_function(count, duration, interfaces):
         thread = threading.Thread(target=capture, args=(interface, count, duration, output_dir, timestamp))
         threads.append(thread)
         thread.start()
-
     for thread in threads:
         thread.join()
 
     return output_dir
 
+
+# Routes
+
+# Main page
 @app.route('/')
 def index():
-    return render_template_string(html_template)
+    return render_template_string('''
+    <!doctype html>
+    <html lang="en">
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+            <title>Web Packet Capture</title>
+            <link rel="stylesheet" href="/static/style.css">
+            <script>
+                document.addEventListener("DOMContentLoaded", function() {
+                    const form = document.querySelector("form[action='/capture']");
+                    form.addEventListener("submit", function(event) {
+                        event.preventDefault();
+                        const waitingMessage = document.createElement("div");
+                        waitingMessage.textContent = "Please wait, capturing packets...";
+                        waitingMessage.style.color = "#f8f9fa";
+                        waitingMessage.style.marginTop = "20px";
+                        form.appendChild(waitingMessage);
+                        setTimeout(() => {
+                            form.submit();
+                        }, 100);
+                    });
+                });
+            </script>
+        </head>
+        <body>
+            <div class="wrapper">
+                <h1>Web Packet Capture</h1>
+                <form action="/capture" method="POST">
+                    <label for="count">Packet Count:</label>
+                    <input type="number" id="count" name="count" min="0" value="0"><br>
+                    <label for="duration">Duration (seconds):</label>
+                    <input type="number" id="duration" name="duration" min="1" value="5"><br>
+                    <label for="interface">Interfaces (comma-separated):</label>
+                    <input type="text" id="interface" name="interface" value="eth0"><br>
+                    <input type="submit" value="Execute">
+                </form><br>
+                <form action="/captures" method="get">
+                    <input type="submit" value="View Captures">
+                </form>
+            </div>
+        </body>
+    </html>
+    ''')
 
-@app.route('/execute', methods=['POST'])
-def execute():
+# Capture packets with form data
+@app.route('/capture', methods=['POST'])
+def capture():
     count = int(request.form['count'])
     duration = int(request.form['duration'])
     interfaces = request.form['interface']
-    output_dir = execute_function(count, duration, interfaces)
-    # return "Capture started"
+    output_dir = capture_interfaces(count, duration, interfaces)
     return redirect(f'/captures/capture_{output_dir.split("_")[-1]}')
 
+# List all the packet captures
 @app.route('/captures')
 def list_captures():
     capture_dirs = [d for d in os.listdir(OUTPUT_DIR) if os.path.isdir(os.path.join(OUTPUT_DIR, d))]
@@ -138,6 +158,7 @@ def list_captures():
     </html>
     ''', captures=captures)
 
+# List all the files in a specific capture folder
 @app.route('/captures/capture_<capture_id>')
 def specific_capture(capture_id):
     capture_dir = os.path.join(OUTPUT_DIR, f"capture_{capture_id}")
@@ -169,17 +190,11 @@ def specific_capture(capture_id):
     </html>
     ''', capture_id=capture_id, pcap_files=pcap_files)
 
+# Download a specific file
 @app.route('/download/capture_<capture_id>/<filename>')
 def download_specific_file(capture_id, filename):
     capture_dir = os.path.join(OUTPUT_DIR, f"capture_{capture_id}")
     return send_from_directory(capture_dir, filename)
 
-# @app.route('/download/<filename>')
-# def download_file(filename):
-#     return send_from_directory('/tmp', filename)
-
 if __name__ == '__main__':
-        # app.run(host='0.0.0.0', port=5000)
-    from waitress import serve
-    import threading
     serve(app, host="0.0.0.0", port=8080)

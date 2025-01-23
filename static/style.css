@@ -13,6 +13,7 @@ body {
     margin: 0;
     padding: 0;
 }
+
 .wrapper {
     width: 80%;
     margin: 0 auto;
@@ -21,14 +22,17 @@ body {
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     border-radius: 8px;
 }
+
 h1 {
     color: var(--text-color);
 }
+
 label {
     display: block;
     margin-top: 10px;
     color: var(--text-color);
 }
+
 input[type="number"], input[type="text"] {
     width: 100%;
     padding: 8px;
@@ -39,6 +43,7 @@ input[type="number"], input[type="text"] {
     background-color: var(--bg-color-light);
     color: var(--text-color);
 }
+
 input[type="submit"] {
     background-color: var(--accent-color);
     color: var(--bg-color-dark);
@@ -47,9 +52,11 @@ input[type="submit"] {
     border-radius: 4px;
     cursor: pointer;
 }
+
 input[type="submit"]:hover {
     background-color: darken(var(--accent-color), 10%);
 }
+
 button {
     background-color: var(--accent-color);
     color: var(--bg-color-dark);
@@ -58,6 +65,7 @@ button {
     border-radius: 4px;
     cursor: pointer;
 }
+
 a {
     color: var(--accent-color);
     text-decoration: none;
