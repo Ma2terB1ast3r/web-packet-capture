@@ -53,7 +53,7 @@ def capture_interfaces(count, duration, interfaces):
     for interface in interfaces_list:
         interface = interface.strip()
         print(f"Capturing on interface: {interface}")
-        thread = threading.Thread(target=capture, args=(interface, count, duration, output_dir, timestamp))
+        thread = threading.Thread(target=capture_interface, args=(interface, count, duration, output_dir, timestamp))
         threads.append(thread)
         thread.start()
     for thread in threads:
