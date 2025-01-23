@@ -85,7 +85,7 @@ def index():
                         event.preventDefault();
                         const waitingMessage = document.createElement("div");
                         waitingMessage.textContent = "Please wait, capturing packets...";
-                        waitingMessage.style.color = "#f8f9fa";
+                        waitingMessage.style.color = "#cad3f5";
                         waitingMessage.style.marginTop = "20px";
                         form.appendChild(waitingMessage);
                         setTimeout(() => {
