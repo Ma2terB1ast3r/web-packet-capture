@@ -41,19 +41,18 @@ def capture_interfaces(count, duration, interfaces):
     Args:
         count (int): Number of packets to capture
         duration (int): Duration of capture in seconds
-        interfaces (str): Comma-separated list of interfaces to capture on
+        interfaces (list): List of interfaces to capture on
     Returns:
         str: The directory where the capture files are saved
     '''
     print(f"Scanning with:\nCount: {count}\nDuration: {duration}\nInterfaces: {interfaces}")
 
-    interfaces_list = interfaces.split(',')
     timestamp = time.strftime("%Y.%m.%d-%H.%M.%S")
     output_dir = os.path.join(OUTPUT_DIR, f"capture_{timestamp}")
 
     os.makedirs(output_dir, exist_ok=True)
     threads = []
-    for interface in interfaces_list:
+    for interface in interfaces:
         interface = interface.strip()
         print(f"Capturing on interface: {interface}")
         thread = threading.Thread(target=capture_interface, args=(interface, count, duration, output_dir, timestamp))
@@ -117,9 +116,20 @@ def index():
 @app.route('/capture', methods=['POST'])
 def capture():
     count = int(request.form['count'])
+    if count < 0:
+        return "Invalid packet count", 400
+
     duration = int(request.form['duration'])
-    interfaces = request.form['interface']
+    if duration < 1:
+        return "Invalid duration", 400
+
+    interfaces = [i.strip() for i in request.form['interface'].split(',')]
+    for interface in interfaces:
+        if not interface.isalnum():
+            return f"Invalid interface name: {interface}", 400
+
     output_dir = capture_interfaces(count, duration, interfaces)
+
     return redirect(f'/captures/capture_{output_dir.split("_")[-1]}')
 
 # List all the packet captures
