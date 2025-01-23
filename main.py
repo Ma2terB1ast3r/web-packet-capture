@@ -48,7 +48,7 @@ def capture_interfaces(count, duration, interfaces):
     print(f"Scanning with:\nCount: {count}\nDuration: {duration}\nInterfaces: {interfaces}")
 
     interfaces_list = interfaces.split(',')
-    timestamp = int(time.time())
+    timestamp = time.strftime("%Y.%m.%d-%H.%M.%S")
     output_dir = os.path.join(OUTPUT_DIR, f"capture_{timestamp}")
 
     os.makedirs(output_dir, exist_ok=True)
