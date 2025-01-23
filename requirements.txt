@@ -1,0 +1,2 @@
+Flask==latest
+waitress==latest
